@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Try-Bank Professional Ultimate Luxury Edition v9.0</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+
+    <style>
+        /* ============================================================
+           ГЛОБАЛЬНЫЕ НАСТРОЙКИ И ПЕРЕМЕННЫЕ
+           ============================================================ */
+        :root {
+            --sber-primary: #21a038;
+            --sber-dark: #1a802d;
+            --sber-light: #93f9b9;
+            --sber-gradient: linear-gradient(135deg, #1d976c 0%, #93f9b9 100%);
+            --sber-gradient-dark: linear-gradient(135deg, #166d4f 0%, #5ac489 100%);
+            --bg-main: #0a0a0a;
+            --bg-card: #111111;
+            --bg-surface: #1a1a1a;
+            --bg-elevated: #222222;
+            --white: #ffffff;
+            --black: #000000;
+            --text-main: #f0f0f0;
+            --text-secondary: #aaaaaa;
+            --text-muted: #666666;
+            --accent-purple: #9b59b6;
+            --accent-blue: #3498db;
+            --accent-red: #e74c3c;
+            --accent-green: #2ecc71;
+            --accent-orange: #f39c12;
+            --shadow-soft: 0 4px 20px rgba(0,0,0,0.3);
+            --shadow-medium: 0 8px 30px rgba(0,0,0,0.4);
+            --shadow-hard: 0 15px 40px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 30px rgba(33, 160, 56, 0.3);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--black);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #1a1a2e 0%, #0a0a0a 100%);
+        }
+
+        /* ============================================================
+           ОБОЛОЧКА ПРИЛОЖЕНИЯ
+           ============================================================ */
+        #app-shell {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background: var(--bg-main);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-hard);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 2px;
+        }
+
+        /* ЭКРАНЫ */
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding-bottom: 95px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--bg-main);
+            z-index: 5;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* СКРОЛЛБАР */
+        .screen::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .screen::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .screen::-webkit-scrollbar-thumb {
+            background: var(--sber-primary);
+            border-radius: 3px;
+        }
+
+        /* ============================================================
+           КОМПОНЕНТЫ ИНТЕРФЕЙСА
+           ============================================================ */
+        
+        /* ШАПКА */
+        .header-main {
+            background: rgba(17, 17, 17, 0.95);
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .header-logo {
+            font-size: 24px;
+            font-weight: 900;
+            background: var(--sber-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-badge {
+            background: var(--sber-gradient);
+            color: white;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-weight: 800;
+        }
+
+        /* КАРТА VISA - НОВЫЙ ДИЗАЙН */
+        .card-container {
+            padding: 25px;
+            perspective: 1000px;
+        }
+
+        .visa-card {
+            width: 100%;
+            height: 230px;
+            background: linear-gradient(135deg, #111111 0%, #1a1a1a 100%);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+        }
+
+        .visa-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .visa-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--sber-gradient);
+        }
+
+        .visa-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(33, 160, 56, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .card-chip {
+            width: 55px;
+            height: 40px;
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 100%);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(218, 165, 32, 0.3);
+        }
+
+        .card-chip::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+        }
+
+        .card-num {
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
+            font-size: 22px;
+            letter-spacing: 3px;
+            font-weight: 500;
+            background: linear-gradient(90deg, #fff, #93f9b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(147, 249, 185, 0.2);
+        }
+
+        /* БАЛАНСЫ */
+        .balance-block {
+            padding: 20px 30px;
+            margin: 10px 25px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .label-small {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .amt-rub {
+            font-size: 52px;
+            font-weight: 900;
+            background: var(--sber-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+            line-height: 1;
+            text-shadow: 0 5px 20px rgba(33, 160, 56, 0.2);
+        }
+
+        .amt-usd {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* СЕТКА ДЕЙСТВИЙ */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 0 25px;
+            margin: 30px 0;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon-circle {
+            width: 70px;
+            height: 70px;
+            background: var(--bg-surface);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 12px;
+            transition: var(--transition);
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .icon-circle::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(33, 160, 56, 0.1), transparent);
+            border-radius: 22px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover .icon-circle::after {
+            opacity: 1;
+        }
+
+        .action-btn:active .icon-circle {
+            transform: scale(0.9);
+        }
+
+        .action-text {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .action-btn:hover .action-text {
+            color: var(--sber-primary);
+        }
+
+        /* СПИСКИ И КАРТОЧКИ */
+        .section-title {
+            padding: 0 30px;
+            font-size: 22px;
+            font-weight: 900;
+            margin: 30px 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--sber-gradient);
+            border-radius: 2px;
+        }
+
+        .history-item {
+            background: var(--bg-surface);
+            margin: 0 25px 12px 25px;
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .history-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--sber-gradient);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .history-item:hover::before {
+            opacity: 1;
+        }
+
+        /* КЛИКЕР */
+        .clicker-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 25px;
+            position: relative;
+        }
+
+        .main-coin {
+            width: 280px;
+            height: 280px;
+            background: var(--sber-gradient);
+            border-radius: 50%;
+            border: 15px solid var(--bg-surface);
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.5),
+                inset 0 -10px 20px rgba(0,0,0,0.2),
+                inset 0 10px 20px rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 110px;
+            font-weight: 900;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-coin::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .main-coin:hover::before {
+            opacity: 1;
+        }
+
+        .main-coin:active {
+            transform: scale(0.85);
+            box-shadow: 
+                0 15px 30px rgba(0,0,0,0.3),
+                inset 0 -5px 10px rgba(0,0,0,0.2),
+                inset 0 5px 10px rgba(255,255,255,0.1);
+        }
+
+        /* ЛИДЕРБОРД */
+        .leader-entry {
+            background: var(--bg-surface);
+            margin: 10px 25px;
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .leader-entry:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .leader-entry.me {
+            border-color: var(--sber-primary);
+            background: linear-gradient(135deg, rgba(33, 160, 56, 0.1), var(--bg-surface));
+        }
+
+        .leader-entry.banned {
+            border-color: var(--accent-red);
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), var(--bg-surface));
+            opacity: 0.7;
+        }
+
+        .rank-badge {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-elevated);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            color: var(--text-main);
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rank-badge.banned {
+            background: var(--accent-red);
+        }
+
+        .rank-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .info-col {
+            flex: 1;
+            margin-left: 20px;
+        }
+
+        .info-name { 
+            font-weight: 800; 
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .info-name.banned {
+            color: var(--accent-red);
+        }
+
+        .info-card { 
+            font-size: 12px; 
+            color: var(--text-secondary); 
+            font-family: 'SF Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        .ban-reason {
+            font-size: 11px;
+            color: var(--accent-red);
+            background: rgba(231, 76, 60, 0.1);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            margin-top: 5px;
+            display: inline-block;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .stats-col { 
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .stats-rub { 
+            color: var(--sber-primary); 
+            font-weight: 900; 
+            font-size: 18px; 
+            text-shadow: 0 2px 10px rgba(33, 160, 56, 0.2);
+        }
+        .stats-usd { 
+            color: var(--accent-blue); 
+            font-weight: 700; 
+            font-size: 14px; 
+        }
+
+        /* ВВОД ДАННЫХ */
+        .input-group {
+            padding: 30px;
+            background: var(--bg-surface);
+            margin: 25px;
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-group::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--sber-gradient);
+        }
+
+        .luxury-input {
+            width: 100%;
+            padding: 20px;
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            color: var(--text-main);
+            font-family: inherit;
+        }
+
+        .luxury-input:focus {
+            border-color: var(--sber-primary);
+            background: var(--bg-surface);
+            box-shadow: 0 0 0 3px rgba(33, 160, 56, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .luxury-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .luxury-btn {
+            width: 100%;
+            padding: 22px;
+            background: var(--sber-gradient);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: var(--shadow-medium);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .luxury-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .luxury-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hard);
+        }
+
+        .luxury-btn:hover::before {
+            left: 100%;
+        }
+
+        .luxury-btn:active {
+            transform: translateY(0);
+        }
+
+        .luxury-btn.secondary {
+            background: linear-gradient(135deg, #666, #444);
+        }
+
+        .luxury-btn.danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        /* НИЖНЯЯ ПАНЕЛЬ */
+        .bottom-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 95px;
+            background: rgba(17, 17, 17, 0.95);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            z-index: 1000;
+            padding-bottom: 15px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 11px;
+            transition: var(--transition);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            position: relative;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--sber-gradient);
+            border-radius: 0 0 2px 2px;
+            transition: var(--transition);
+        }
+
+        .nav-item.active {
+            color: var(--sber-primary);
+        }
+
+        .nav-item.active::before {
+            width: 40px;
+        }
+
+        .nav-item i {
+            font-size: 28px;
+            font-style: normal;
+            margin-bottom: 6px;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .nav-item.active:hover {
+            color: var(--sber-primary);
+        }
+
+        /* ПРЕЛОАДЕР */
+        #luxury-loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-main);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--sber-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 30px rgba(33, 160, 56, 0.3);
+        }
+
+        @keyframes spin { 
+            100% { transform: rotate(360deg); } 
+        }
+
+        /* ЧАТ СТИЛИ */
+        .chat-header {
+            padding: 20px 25px;
+            background: rgba(17, 17, 17, 0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: var(--bg-main);
+        }
+
+        .chat-message {
+            max-width: 85%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+            animation: messageAppear 0.3s ease;
+            word-wrap: break-word;
+            box-shadow: var(--shadow-soft);
+        }
+
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-outgoing {
+            align-self: flex-end;
+            background: var(--sber-gradient);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-incoming {
+            align-self: flex-start;
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-sender {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .message-text {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: rgba(17, 17, 17, 0.95);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-size: 15px;
+            transition: var(--transition);
+        }
+
+        .chat-input:focus {
+            border-color: var(--sber-primary);
+            box-shadow: 0 0 0 3px rgba(33, 160, 56, 0.1);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background: var(--sber-gradient);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* АДМИН ПАНЕЛЬ */
+        .admin-section {
+            background: var(--bg-surface);
+            padding: 25px;
+            border-radius: var(--radius-xl);
+            margin: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .admin-section h3 {
+            color: var(--text-main);
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-section h3 i {
+            font-size: 24px;
+        }
+
+        .admin-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .admin-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .admin-row input {
+            flex: 1;
+        }
+
+        /* БОНУС БАННЕР */
+        #bonus-banner {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            padding: 15px 25px;
+            margin: 0 25px 20px 25px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #bonus-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { left: 100%; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="luxury-loader">
+        <div class="spinner"></div>
+        <h1 style="margin-top:25px; color:var(--sber-primary); letter-spacing: 5px;">TRY-BANK</h1>
+        <p style="color:#aaa; font-weight:bold; margin-top:10px;">PREMIUM MOBILE BANKING</p>
+    </div>
+
+    <div id="app-shell">
+        
+        <div id="scr-auth" class="screen">
+            <div style="padding: 80px 40px; text-align: center;">
+                <div style="font-size: 100px; margin-bottom: 20px;">🏦</div>
+                <h1 style="font-size: 32px; font-weight: 900; background: var(--sber-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Добро пожаловать</h1>
+                <p style="color: var(--text-secondary); margin-bottom: 40px;">Введите данные для входа в систему</p>
+                
+                <input type="text" id="inp-name" class="luxury-input" placeholder="Ваше полное имя">
+                <input type="email" id="inp-email" class="luxury-input" placeholder="Электронная почта">
+                <input type="password" id="inp-pass" class="luxury-input" placeholder="Пароль">
+                
+                <button class="luxury-btn" onclick="apiAuth('login')">ВОЙТИ В СИСТЕМУ</button>
+                <button class="luxury-btn" onclick="apiAuth('reg')" style="background: linear-gradient(135deg, #666, #444); margin-top: 15px;">РЕГИСТРАЦИЯ</button>
+            </div>
+        </div>
+
+        <div id="scr-main" class="screen">
+            <header class="header-main">
+                <div class="header-logo">
+                    <span>S Try-Bank</span>
+                    <div class="logo-badge">PRO</div>
+                </div>
+                <div style="font-size: 24px; cursor: pointer;" id="bell-icon">🔔</div>
+            </header>
+
+            <div id="bonus-banner" style="display: none;">
+                🎁 АКТИВЕН БОНУС: +<span id="bonus-amount">0</span>₽/клик (осталось <span id="bonus-time">0</span> мин)
+            </div>
+
+            <div class="card-container">
+                <div class="visa-card">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div class="card-chip"></div>
+                        <div style="font-weight:900; font-style:italic; font-size:20px; background: linear-gradient(90deg, #fff, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Platinum</div>
+                    </div>
+                    <div class="card-num" id="ui-card-num">**** **** **** ****</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                        <div id="ui-card-name" style="text-transform:uppercase; font-weight:bold; font-size: 18px;">CLIENT NAME</div>
+                        <div style="font-size:14px; font-weight:bold; background: linear-gradient(90deg, #fff, #93f9b9); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">12/29</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="balance-block">
+                <div class="label-small">💰 Общий баланс</div>
+                <h1 class="amt-rub"><span id="ui-rub">0</span> ₽</h1>
+                <div class="amt-usd">$<span id="ui-usd">0</span></div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="action-btn" onclick="showScreen('clicker')">
+                    <div class="icon-circle" style="color:#21a038;">🖱</div>
+                    <span class="action-text">Кликер</span>
+                </div>
+                <div class="action-btn" onclick="showScreen('transfer')">
+                    <div class="icon-circle" style="color:#1e88e5;">💸</div>
+                    <span class="action-text">Перевод</span>
+                </div>
+                <div class="action-btn" onclick="showScreen('exchange')">
+                    <div class="icon-circle" style="color:#fb8c00;">💱</div>
+                    <span class="action-text">Обмен</span>
+                </div>
+                <div class="action-btn" onclick="showScreen('chat')">
+                    <div class="icon-circle" style="color:#9b59b6;">💬</div>
+                    <span class="action-text">Чат</span>
+                </div>
+            </div>
+
+            <h2 class="section-title">История транзакций</h2>
+            <div id="ui-history-list"></div>
+        </div>
+
+        <!-- КЛИКЕР -->
+        <div id="scr-clicker" class="screen">
+            <header class="header-main">
+                <div onclick="showScreen('main')" style="font-weight:900; color:var(--sber-primary); cursor:pointer;">← НАЗАД</div>
+                <div class="header-logo" style="font-size:18px;">ЗАРАБОТОК ₽</div>
+                <div></div>
+            </header>
+            <div class="clicker-zone">
+                <div id="click-bal-disp" style="font-size:36px; font-weight:900; margin-bottom:10px; background: var(--sber-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">0 ₽</div>
+                <div class="main-coin" onclick="performTap()">₽</div>
+                <p style="color:var(--text-secondary); margin-top:20px;">Мощность майнинга: <b id="ui-pwr" style="color:var(--sber-primary);">1</b> ₽</p>
+            </div>
+            <div style="padding:0 25px 20px 25px;">
+                <button class="luxury-btn" onclick="buyPower(500, 2)">АПГРЕЙД Х2 (500 ₽)</button>
+                <button class="luxury-btn" onclick="buyPower(5000, 10)" style="background: linear-gradient(135deg, #666, #444); margin-top:10px;">АПГРЕЙД Х10 (5000 ₽)</button>
+            </div>
+        </div>
+
+        <!-- ПЕРЕВОД -->
+        <div id="scr-transfer" class="screen">
+            <header class="header-main">
+                <div onclick="showScreen('main')" style="font-weight:900; color:var(--sber-primary); cursor:pointer;">← НАЗАД</div>
+                <div class="header-logo" style="font-size:18px;">ДЕНЕЖНЫЙ ПЕРЕВОД</div>
+                <div></div>
+            </header>
+            <div class="input-group">
+                <div class="label-small">👤 Получатель</div>
+                <input type="text" id="tr-card-inp" class="luxury-input" placeholder="0000 0000 0000 0000">
+                <div class="label-small">💰 Сумма перевода</div>
+                <input type="number" id="tr-amt-inp" class="luxury-input" placeholder="Введите сумму ₽">
+                <div class="label-small">💬 Сообщение (необязательно)</div>
+                <input type="text" id="tr-message-inp" class="luxury-input" placeholder="Например: За обед, спасибо!">
+                <button class="luxury-btn" onclick="apiTransfer()">ПОДТВЕРДИТЬ ПЕРЕВОД</button>
+            </div>
+        </div>
+
+        <!-- ОБМЕН ВАЛЮТЫ -->
+        <div id="scr-exchange" class="screen">
+            <header class="header-main">
+                <div onclick="showScreen('main')" style="font-weight:900; color:var(--sber-primary); cursor:pointer;">← НАЗАД</div>
+                <div class="header-logo" style="font-size:18px;">ВАЛЮТНЫЙ ЦЕНТР</div>
+                <div></div>
+            </header>
+            
+            <div id="exchange-locked" style="padding:60px 30px; text-align:center;">
+                <div style="font-size:80px; margin-bottom:20px;">🔐</div>
+                <h2 style="background: var(--sber-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Доступ ограничен</h2>
+                <p style="color:var(--text-secondary); margin: 15px 0 30px 0;">Для покупки иностранной валюты требуется лицензия. Введите секретный код активации.</p>
+                <input type="text" id="secret-code-inp" class="luxury-input" placeholder="Код подтверждения">
+                <button class="luxury-btn" onclick="activateLicense()">АКТИВИРОВАТЬ СЧЕТ</button>
+            </div>
+
+            <div id="exchange-unlocked" style="display:none; padding:25px;">
+                <div class="input-group" style="margin:0;">
+                    <p style="font-weight:900; text-align:center; font-size:22px; margin-bottom:10px; background: var(--sber-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">1 USD = 100 RUB</p>
+                    <p style="color:var(--text-secondary); text-align:center; margin-bottom:25px;">Курс зафиксирован Центральным Банком</p>
+                    <input type="number" id="exch-amt-inp" class="luxury-input" placeholder="Сумма в рублях">
+                    <button class="luxury-btn" onclick="apiExchange()">КУПИТЬ ДОЛЛАРЫ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЧАТ -->
+        <div id="scr-chat" class="screen">
+            <header class="header-main">
+                <div onclick="showScreen('main')" style="font-weight:900; color:var(--sber-primary); cursor:pointer;">← НАЗАД</div>
+                <div class="header-logo" style="font-size:18px;">ОБЩИЙ ЧАТ</div>
+                <div style="font-size: 24px;" onclick="refreshChat()">🔄</div>
+            </header>
+            
+            <div class="chat-container" id="chat-messages">
+                <!-- Сообщения будут добавляться здесь -->
+                <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                    <div style="font-size: 60px; margin-bottom: 20px;">💬</div>
+                    <h3 style="color: var(--text-main); margin-bottom: 10px;">Начните общение!</h3>
+                    <p>Напишите первое сообщение в чате</p>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Введите сообщение..." maxlength="200">
+                <button class="send-btn" onclick="sendChatMessage()">➤</button>
+            </div>
+        </div>
+
+        <!-- РЕЙТИНГ -->
+        <div id="scr-leaders" class="screen">
+            <header class="header-main">
+                <div class="header-logo">🏆 Рейтинг</div>
+                <div></div>
+            </header>
+            <div style="display:flex; background: var(--bg-surface); padding:15px 20px; border-bottom:1px solid rgba(255,255,255,0.05); position:sticky; top:67px; z-index:99;">
+                <button id="sort-rub-btn" class="luxury-btn" style="flex:1; padding:12px; font-size:12px;" onclick="loadGlobalRank('rub')">ТОП ПО ₽</button>
+                <button id="sort-usd-btn" class="luxury-btn" style="flex:1; padding:12px; font-size:12px; background: linear-gradient(135deg, #2980b9, #1a5276); margin-left:10px;" onclick="loadGlobalRank('usd')">ТОП ПО $</button>
+            </div>
+            <div id="global-rank-list" style="padding-top:10px; padding-bottom:20px;"></div>
+        </div>
+
+        <!-- НАВИГАЦИЯ -->
+        <nav class="bottom-bar" id="app-nav" style="display:none;">
+            <div class="nav-item active" id="nav-home" onclick="showScreen('main', 'nav-home')">
+                <i>🏠</i><span>Главная</span>
+            </div>
+            <div class="nav-item" id="nav-chat" onclick="showScreen('chat', 'nav-chat')">
+                <i>💬</i><span>Чат</span>
+            </div>
+            <div class="nav-item" id="nav-rank" onclick="showScreen('leaders', 'nav-rank')">
+                <i>🏆</i><span>Рейтинг</span>
+            </div>
+            <div class="nav-item" onclick="firebase.auth().signOut()">
+                <i>🚪</i><span>Выход</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- АДМИН ПАНЕЛЬ -->
+    <div id="admin-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.98); z-index:9999; padding:20px; color:white; overflow-y:auto; backdrop-filter: blur(10px);">
+        <div style="max-width:500px; margin:0 auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                <h1 style="color:var(--sber-primary); font-size:32px; background: var(--sber-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">👑 АДМИН ПАНЕЛЬ</h1>
+                <button onclick="closeAdminPanel()" style="background:var(--accent-red); color:white; border:none; padding:12px 24px; border-radius:12px; font-weight:bold; cursor:pointer; font-size:16px; transition: var(--transition);">✕ ЗАКРЫТЬ</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i>🎁</i> МАССОВЫЙ БОНУС</h3>
+                <div class="admin-controls">
+                    <input type="number" id="admin-bonus-amount" class="luxury-input" placeholder="Сумма ₽ за клик" style="background:var(--bg-elevated); color:white;">
+                    <input type="number" id="admin-bonus-minutes" class="luxury-input" placeholder="Длительность (минуты)" style="background:var(--bg-elevated); color:white;">
+                    <button class="luxury-btn" onclick="activateMassBonus()" style="background:linear-gradient(135deg, #9b59b6, #8e44ad);">🚀 АКТИВИРОВАТЬ БОНУС</button>
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i>💰</i> ВЫДАТЬ ВАЛЮТУ</h3>
+                <div class="admin-controls">
+                    <select id="admin-player-select" class="luxury-input" style="background:var(--bg-elevated); color:white; height:60px;">
+                        <option value="">Выберите игрока...</option>
+                    </select>
+                    <div class="admin-row">
+                        <button onclick="selectCurrency('rub')" style="flex:1; padding:15px; background:#21a038; color:white; border:none; border-radius:12px; font-weight:bold; cursor:pointer;" id="currency-rub">RUB</button>
+                        <button onclick="selectCurrency('usd')" style="flex:1; padding:15px; background:#2980b9; color:white; border:none; border-radius:12px; font-weight:bold; cursor:pointer; opacity:0.5;" id="currency-usd">USD</button>
+                    </div>
+                    <input type="number" id="admin-give-amount" class="luxury-input" placeholder="Сумма" style="background:var(--bg-elevated); color:white;">
+                    <button class="luxury-btn" onclick="giveCurrencyToPlayer()" style="background:linear-gradient(135deg, #3498db, #2980b9);">🎯 ВЫДАТЬ</button>
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i>🔒</i> ЗАБАНИТЬ ИГРОКА</h3>
+                <div class="admin-controls">
+                    <select id="admin-ban-player-select" class="luxury-input" style="background:var(--bg-elevated); color:white; height:60px;">
+                        <option value="">Выберите игрока...</option>
+                    </select>
+                    <input type="number" id="admin-ban-minutes" class="luxury-input" placeholder="Срок бана (минуты)" style="background:var(--bg-elevated); color:white;">
+                    <input type="text" id="admin-ban-reason" class="luxury-input" placeholder="Причина бана" style="background:var(--bg-elevated); color:white;">
+                    <button class="luxury-btn danger" onclick="banPlayer()">⚡ ЗАБАНИТЬ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. КОНФИГУРАЦИЯ БАЗЫ ДАННЫХ
+        const config = {
+            apiKey: "AIzaSyD1LQ0vd79jZKVlZCUoH2M0A833JB6SSKU",
+            authDomain: "try-bank-2ca5b.firebaseapp.com",
+            databaseURL: "https://try-bank-2ca5b-default-rtdb.firebaseio.com",
+            projectId: "try-bank-2ca5b",
+            storageBucket: "try-bank-2ca5b.firebasestorage.app",
+            messagingSenderId: "211650984196",
+            appId: "1:211650984196:web:37fe4413eba1970c137851"
+        };
+
+        firebase.initializeApp(config);
+        const db = firebase.database();
+        const auth = firebase.auth();
+        let userProfile = null;
+        let bellClickCount = 0;
+        let bellTimeout = null;
+        let selectedCurrency = 'rub';
+        let chatRef = null;
+
+        // Удаление лоадера
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('luxury-loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('luxury-loader').style.display='none', 500);
+            }, 2000);
+        };
+
+        // 2. СИСТЕМА АВТОРИЗАЦИИ
+        auth.onAuthStateChanged(user => {
+            if(user) {
+                // Проверяем бан
+                db.ref('bans/' + user.uid).once('value').then(banSnap => {
+                    const banData = banSnap.val();
+                    if(banData && banData.bannedUntil > Date.now()) {
+                        // Показываем экран бана
+                        document.body.innerHTML = `
+                            <div style="position:fixed; top:0; left:0; width:100%; height:100%; background:#1a1a1a; color:white; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:30px; text-align:center;">
+                                <div style="font-size:100px; margin-bottom:30px;">🔒</div>
+                                <h1 style="color:#e74c3c; font-size:32px; margin-bottom:20px;">ДОСТУП ЗАБЛОКИРОВАН</h1>
+                                <p style="font-size:18px; color:#aaa; max-width:400px; line-height:1.5;">
+                                    <b>${banData.bannedBy || "Администратор"}</b> заблокировал ваш доступ.<br>
+                                    Причина: <b>${banData.reason || "Нарушение правил"}</b><br><br>
+                                    ⏳ До разблокировки: <b>${Math.ceil((banData.bannedUntil - Date.now()) / 60000)} минут</b>
+                                </p>
+                                <p style="margin-top:40px; color:#888; font-size:14px;">TRY-BANK SECURITY SYSTEM v9.0</p>
+                            </div>
+                        `;
+                        auth.signOut();
+                        return;
+                    }
+                    
+                    // Загружаем данные пользователя
+                    db.ref('users/' + user.uid).on('value', snap => {
+                        userProfile = snap.val();
+                        if(userProfile) {
+                            renderInterface();
+                            updateBonusDisplay();
+                            // Подключаемся к чату
+                            initChat();
+                        }
+                    });
+                    showScreen('main');
+                    document.getElementById('app-nav').style.display = 'flex';
+                });
+            } else {
+                showScreen('auth');
+                document.getElementById('app-nav').style.display = 'none';
+            }
+        });
+
+        function apiAuth(mode) {
+            const email = document.getElementById('inp-email').value;
+            const pass = document.getElementById('inp-pass').value;
+            const name = document.getElementById('inp-name').value;
+
+            if(mode === 'reg') {
+                auth.createUserWithEmailAndPassword(email, pass).then(res => {
+                    const newCard = Array.from({length:4}, () => Math.floor(1000+Math.random()*9000)).join(' ');
+                    db.ref('users/' + res.user.uid).set({
+                        uid: res.user.uid,
+                        name: name,
+                        card: newCard,
+                        rub: 1000,
+                        usd: 0,
+                        pwr: 1,
+                        lic: false,
+                        history: [{m: "Стартовый капитал", s: "+1000 ₽", t: Date.now()}]
+                    });
+                    db.ref('cards/' + newCard.replace(/\s/g, '')).set(res.user.uid);
+                }).catch(err => alert("Ошибка регистрации: " + err.message));
+            } else {
+                auth.signInWithEmailAndPassword(email, pass).catch(err => alert("Ошибка входа: " + err.message));
+            }
+        }
+
+        // 3. СИНХРОНИЗАЦИЯ ИНТЕРФЕЙСА
+        function renderInterface() {
+            if (!userProfile) return;
+            
+            document.getElementById('ui-card-name').innerText = userProfile.name;
+            document.getElementById('ui-card-num').innerText = userProfile.card;
+            document.getElementById('ui-rub').innerText = Math.floor(userProfile.rub).toLocaleString();
+            document.getElementById('ui-usd').innerText = (userProfile.usd || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('click-bal-disp').innerText = Math.floor(userProfile.rub).toLocaleString() + " ₽";
+            document.getElementById('ui-pwr').innerText = userProfile.pwr;
+
+            // Лицензия
+            if(userProfile.lic) {
+                document.getElementById('exchange-locked').style.display = 'none';
+                document.getElementById('exchange-unlocked').style.display = 'block';
+            }
+
+            // История транзакций
+            const hList = document.getElementById('ui-history-list');
+            hList.innerHTML = "";
+            
+            const sortedHistory = (userProfile.history || [])
+                .sort((a, b) => (b.t || 0) - (a.t || 0))
+                .slice(0, 5);
+                
+            sortedHistory.forEach(item => {
+                const color = item.s.includes('+') ? 'var(--sber-primary)' : '#e74c3c';
+                const message = item.m || item.message || "Транзакция";
+                hList.innerHTML += `
+                    <div class="history-item">
+                        <div style="flex:1;">
+                            <div style="font-weight:bold; margin-bottom:5px;">${message}</div>
+                            <div style="font-size:12px; color:var(--text-secondary);">${formatTime(item.t)}</div>
+                        </div>
+                        <div style="color:${color}; font-weight:900; font-size:18px;">${item.s}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return "";
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return "только что";
+            if (diff < 3600000) return `${Math.floor(diff / 60000)} мин назад`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)} ч назад`;
+            return `${date.getDate().toString().padStart(2, '0')}.${(date.getMonth()+1).toString().padStart(2, '0')}.${date.getFullYear()}`;
+        }
+
+        // 4. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ
+        function showScreen(id, navId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('scr-' + id).classList.add('active');
+            
+            if(navId) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.getElementById(navId).classList.add('active');
+            }
+
+            if(id === 'leaders') loadGlobalRank('rub');
+        }
+
+        // 5. ФУНКЦИИ КЛИКЕРА (С БОНУСОМ)
+        function performTap() {
+            if (!userProfile) return;
+            
+            db.ref('global_bonus').once('value').then(snap => {
+                const bonusData = snap.val();
+                let bonus = 0;
+                
+                if(bonusData && bonusData.active && bonusData.endTime > Date.now()) {
+                    bonus = bonusData.amount || 0;
+                    
+                    // Показываем всплывающее уведомление о бонусе
+                    if(Math.random() > 0.8) {
+                        showNotification(`🎁 +${bonus}₽ БОНУС!`, '#9b59b6');
+                    }
+                }
+                
+                const totalClick = (userProfile.pwr || 1) + bonus;
+                const newRub = (userProfile.rub || 0) + totalClick;
+                
+                db.ref('users/' + userProfile.uid).update({
+                    rub: newRub,
+                    history: [...(userProfile.history || []), {
+                        m: "Майнинг",
+                        s: `+${totalClick} ₽`,
+                        t: Date.now()
+                    }]
+                });
+            });
+        }
+
+        function buyPower(cost, newPwr) {
+            if(userProfile.rub >= cost) {
+                db.ref('users/' + userProfile.uid).update({
+                    rub: userProfile.rub - cost,
+                    pwr: newPwr,
+                    history: [...(userProfile.history || []), {
+                        m: "Апгрейд мощности",
+                        s: `-${cost} ₽`,
+                        t: Date.now()
+                    }]
+                });
+                showNotification(`⚡ Мощность увеличена до ${newPwr}₽`, '#21a038');
+            } else {
+                showNotification("❌ Недостаточно средств!", '#e74c3c');
+            }
+        }
+
+        // 6. ФУНКЦИИ ПЕРЕВОДА С СООБЩЕНИЕМ
+        async function apiTransfer() {
+            const rawCard = document.getElementById('tr-card-inp').value.replace(/\s/g, '');
+            const amount = parseFloat(document.getElementById('tr-amt-inp').value);
+            const message = document.getElementById('tr-message-inp').value.trim();
+
+            if(!rawCard || rawCard.length < 16) {
+                showNotification("❌ Введите корректный номер карты!", '#e74c3c');
+                return;
+            }
+            
+            if(!amount || amount <= 0) {
+                showNotification("❌ Введите корректную сумму!", '#e74c3c');
+                return;
+            }
+            
+            if(userProfile.rub < amount) {
+                showNotification("❌ Недостаточно средств!", '#e74c3c');
+                return;
+            }
+
+            const check = await db.ref('cards/' + rawCard).once('value');
+            if(check.exists()) {
+                const targetId = check.val();
+                
+                if(targetId === userProfile.uid) {
+                    showNotification("❌ Нельзя переводить самому себе!", '#e74c3c');
+                    return;
+                }
+                
+                // Зачисляем получателю
+                db.ref('users/' + targetId).once('value', s => {
+                    const targetData = s.val();
+                    const transferMessage = message ? `${userProfile.name}: ${message}` : `Перевод от ${userProfile.name}`;
+                    
+                    db.ref('users/' + targetId).update({
+                        rub: (targetData.rub || 0) + amount,
+                        history: [...(targetData.history || []), {
+                            m: transferMessage,
+                            s: `+${amount} ₽`,
+                            t: Date.now()
+                        }]
+                    });
+                });
+                
+                // Списываем у отправителя
+                const senderMessage = message ? `Перевод ${message}` : "Перевод на карту";
+                db.ref('users/' + userProfile.uid).update({
+                    rub: userProfile.rub - amount,
+                    history: [...(userProfile.history || []), {
+                        m: senderMessage,
+                        s: `-${amount} ₽`,
+                        t: Date.now()
+                    }]
+                });
+                
+                showNotification(`✅ Перевод ${amount}₽ успешно отправлен!`, '#21a038');
+                showScreen('main');
+                
+                // Очищаем поля
+                document.getElementById('tr-card-inp').value = '';
+                document.getElementById('tr-amt-inp').value = '';
+                document.getElementById('tr-message-inp').value = '';
+            } else {
+                showNotification("❌ Карта не найдена!", '#e74c3c');
+            }
+        }
+
+        // 7. ВАЛЮТА И ЛИЦЕНЗИЯ
+        function activateLicense() {
+            if(document.getElementById('secret-code-inp').value === "emil228") {
+                db.ref('users/' + userProfile.uid).update({
+                    lic: true,
+                    history: [...(userProfile.history || []), {
+                        m: "Активация лицензии",
+                        s: "✅",
+                        t: Date.now()
+                    }]
+                });
+                showNotification("✅ Лицензия активирована!", '#21a038');
+            } else {
+                showNotification("❌ Неверный код доступа!", '#e74c3c');
+            }
+        }
+
+        function apiExchange() {
+            const rubAmt = parseFloat(document.getElementById('exch-amt-inp').value);
+            if(rubAmt >= 100 && userProfile.rub >= rubAmt) {
+                const usdAmt = rubAmt / 100;
+                db.ref('users/' + userProfile.uid).update({
+                    rub: userProfile.rub - rubAmt,
+                    usd: (userProfile.usd || 0) + usdAmt,
+                    history: [...(userProfile.history || []), {
+                        m: "Покупка долларов",
+                        s: `-${rubAmt} ₽ | +${usdAmt.toFixed(2)} $`,
+                        t: Date.now()
+                    }]
+                });
+                showNotification(`✅ Куплено ${usdAmt.toFixed(2)}$ за ${rubAmt}₽`, '#21a038');
+                document.getElementById('exch-amt-inp').value = '';
+            } else {
+                showNotification("❌ Минимальная сумма 100₽ или недостаточно средств!", '#e74c3c');
+            }
+        }
+
+        // 8. ЛИДЕРБОРД С ОТОБРАЖЕНИЕМ ЗАБАНЕННЫХ
+        async function loadGlobalRank(sortMode) {
+            const list = document.getElementById('global-rank-list');
+            list.innerHTML = "<div style='text-align:center; padding:50px; color:var(--text-secondary); font-weight:bold;'>⌛ ЗАГРУЗКА РЕЙТИНГА...</div>";
+
+            document.getElementById('sort-rub-btn').style.opacity = sortMode === 'rub' ? '1' : '0.5';
+            document.getElementById('sort-usd-btn').style.opacity = sortMode === 'usd' ? '1' : '0.5';
+
+            try {
+                const [usersSnap, bansSnap] = await Promise.all([
+                    db.ref('users').once('value'),
+                    db.ref('bans').once('value')
+                ]);
+
+                const bans = bansSnap.val() || {};
+                let allPlayers = [];
+                
+                usersSnap.forEach(child => {
+                    const player = child.val();
+                    if (player && player.name) {
+                        const isBanned = bans[player.uid] && bans[player.uid].bannedUntil > Date.now();
+                        player.isBanned = isBanned;
+                        player.banData = isBanned ? bans[player.uid] : null;
+                        allPlayers.push(player);
+                    }
+                });
+
+                // Сортируем игроков
+                allPlayers.sort((a, b) => {
+                    if (a.isBanned && !b.isBanned) return 1;
+                    if (!a.isBanned && b.isBanned) return -1;
+                    
+                    const valA = a[sortMode] || 0;
+                    const valB = b[sortMode] || 0;
+                    return valB - valA;
+                });
+
+                list.innerHTML = "";
+                
+                // Отображаем игроков
+                allPlayers.forEach((player, index) => {
+                    const isCurrentUser = player.uid === userProfile.uid;
+                    const rubDisplay = Math.floor(player.rub || 0).toLocaleString();
+                    const usdDisplay = (player.usd || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    
+                    let medal = index + 1;
+                    if(index === 0) medal = "🥇";
+                    if(index === 1) medal = "🥈";
+                    if(index === 2) medal = "🥉";
+
+                    // Создаем HTML для забаненных игроков
+                    let playerHTML = '';
+                    if (player.isBanned) {
+                        const timeLeft = Math.ceil((player.banData.bannedUntil - Date.now()) / 60000);
+                        playerHTML = `
+                            <div class="leader-entry banned">
+                                <div class="rank-badge banned">🔒</div>
+                                <div class="info-col">
+                                    <div class="info-name banned">${player.name} (ЗАБЛОКИРОВАН)</div>
+                                    <div class="info-card">${player.card || '**** **** **** ****'}</div>
+                                    <div class="ban-reason">
+                                        🚫 ${player.banData.reason || "Нарушение правил"} | ⏳ ${timeLeft} мин
+                                    </div>
+                                </div>
+                                <div class="stats-col">
+                                    <div class="stats-rub" style="color: #888;">${rubDisplay} ₽</div>
+                                    <div class="stats-usd" style="color: #888;">${usdDisplay} $</div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        playerHTML = `
+                            <div class="leader-entry ${isCurrentUser ? 'me' : ''}">
+                                <div class="rank-badge">${medal}</div>
+                                <div class="info-col">
+                                    <div class="info-name">${player.name} ${isCurrentUser ? '(ВЫ)' : ''}</div>
+                                    <div class="info-card">${player.card || '**** **** **** ****'}</div>
+                                </div>
+                                <div class="stats-col">
+                                    <div class="stats-rub">${rubDisplay} ₽</div>
+                                    <div class="stats-usd">${usdDisplay} $</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    list.innerHTML += playerHTML;
+                });
+                
+                if (allPlayers.length === 0) {
+                    list.innerHTML = "<div style='text-align:center; padding:50px; color:var(--text-secondary);'>Нет данных для отображения</div>";
+                }
+            } catch (error) {
+                list.innerHTML = `<div style='text-align:center; padding:50px; color:#e74c3c;'>Ошибка загрузки: ${error.message}</div>`;
+            }
+        }
+
+        // 9. ЧАТ СИСТЕМА
+        function initChat() {
+            if (chatRef) {
+                chatRef.off(); // Отключаем предыдущий слушатель
+            }
+            
+            chatRef = db.ref('chat');
+            chatRef.limitToLast(50).on('value', snapshot => {
+                const chatContainer = document.getElementById('chat-messages');
+                chatContainer.innerHTML = '';
+                
+                const messages = [];
+                snapshot.forEach(child => {
+                    messages.push(child.val());
+                });
+                
+                // Сортируем сообщения по времени
+                messages.sort((a, b) => a.timestamp - b.timestamp);
+                
+                if (messages.length === 0) {
+                    chatContainer.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <div style="font-size: 60px; margin-bottom: 20px;">💬</div>
+                            <h3 style="color: var(--text-main); margin-bottom: 10px;">Начните общение!</h3>
+                            <p>Напишите первое сообщение в чате</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Отображаем сообщения
+                messages.forEach(msg => {
+                    const isOutgoing = msg.senderId === userProfile.uid;
+                    const messageClass = isOutgoing ? 'message-outgoing' : 'message-incoming';
+                    
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `chat-message ${messageClass}`;
+                    messageDiv.innerHTML = `
+                        <div class="message-sender">
+                            ${isOutgoing ? 'Вы' : msg.senderName}
+                        </div>
+                        <div class="message-text">${msg.text}</div>
+                        <div class="message-time">${formatChatTime(msg.timestamp)}</div>
+                    `;
+                    
+                    chatContainer.appendChild(messageDiv);
+                });
+                
+                // Прокручиваем вниз
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            });
+        }
+
+        function formatChatTime(timestamp) {
+            const date = new Date(timestamp);
+            return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            
+            if (!text || !userProfile) return;
+            
+            if (text.length > 200) {
+                showNotification("❌ Сообщение слишком длинное (макс. 200 символов)", '#e74c3c');
+                return;
+            }
+            
+            const message = {
+                senderId: userProfile.uid,
+                senderName: userProfile.name,
+                text: text,
+                timestamp: Date.now()
+            };
+            
+            db.ref('chat').push(message)
+                .then(() => {
+                    input.value = '';
+                    input.focus();
+                })
+                .catch(error => {
+                    showNotification(`❌ Ошибка отправки: ${error.message}`, '#e74c3c');
+                });
+        }
+
+        function refreshChat() {
+            initChat();
+            showNotification("🔄 Чат обновлен", '#3498db');
+        }
+
+        // 10. АДМИН СИСТЕМА
+        document.getElementById('bell-icon').addEventListener('click', function(e) {
+            bellClickCount++;
+            if(bellTimeout) clearTimeout(bellTimeout);
+            
+            if(bellClickCount === 3) {
+                const code = prompt("🔐 ВВЕДИТЕ КОД ДОСТУПА К АДМИН-ПАНЕЛИ:");
+                if(code === "emil_b228") {
+                    openAdminPanel();
+                } else if(code) {
+                    showNotification("❌ Неверный код доступа!", '#e74c3c');
+                }
+                bellClickCount = 0;
+            }
+            
+            bellTimeout = setTimeout(() => {
+                bellClickCount = 0;
+            }, 2000);
+        });
+
+        function openAdminPanel() {
+            document.getElementById('admin-overlay').style.display = 'block';
+            loadAllPlayers();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('admin-overlay').style.display = 'none';
+        }
+
+        function loadAllPlayers() {
+            db.ref('users').once('value').then(snapshot => {
+                const playerSelect = document.getElementById('admin-player-select');
+                const banPlayerSelect = document.getElementById('admin-ban-player-select');
+                
+                playerSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+                banPlayerSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+                
+                snapshot.forEach(child => {
+                    const player = child.val();
+                    if (player && player.name) {
+                        const optionText = `${player.name} (${player.card}) - ${Math.floor(player.rub || 0)} ₽`;
+                        playerSelect.innerHTML += `<option value="${player.uid}">${optionText}</option>`;
+                        banPlayerSelect.innerHTML += `<option value="${player.uid}">${optionText}</option>`;
+                    }
+                });
+            });
+        }
+
+        function selectCurrency(currency) {
+            selectedCurrency = currency;
+            document.getElementById('currency-rub').style.opacity = currency === 'rub' ? '1' : '0.5';
+            document.getElementById('currency-usd').style.opacity = currency === 'usd' ? '1' : '0.5';
+        }
+
+        function activateMassBonus() {
+            const amount = parseInt(document.getElementById('admin-bonus-amount').value);
+            const minutes = parseInt(document.getElementById('admin-bonus-minutes').value);
+            
+            if(!amount || amount <= 0 || !minutes || minutes <= 0) {
+                showNotification("❌ Заполните все поля корректно!", '#e74c3c');
+                return;
+            }
+            
+            const bonusData = {
+                active: true,
+                amount: amount,
+                startTime: Date.now(),
+                endTime: Date.now() + (minutes * 60000),
+                activatedBy: userProfile.name
+            };
+            
+            db.ref('global_bonus').set(bonusData).then(() => {
+                showNotification(`✅ Бонус активирован! +${amount}₽/клик на ${minutes} мин`, '#9b59b6');
+                updateBonusDisplay();
+                closeAdminPanel();
+            });
+        }
+
+        function updateBonusDisplay() {
+            db.ref('global_bonus').once('value').then(snap => {
+                const bonusData = snap.val();
+                const banner = document.getElementById('bonus-banner');
+                
+                if(bonusData && bonusData.active && bonusData.endTime > Date.now()) {
+                    const minutesLeft = Math.ceil((bonusData.endTime - Date.now()) / 60000);
+                    document.getElementById('bonus-amount').textContent = bonusData.amount;
+                    document.getElementById('bonus-time').textContent = minutesLeft;
+                    banner.style.display = 'block';
+                    
+                    if(minutesLeft <= 0) {
+                        db.ref('global_bonus').update({active: false});
+                        banner.style.display = 'none';
+                    }
+                } else {
+                    banner.style.display = 'none';
+                }
+            });
+        }
+
+        function giveCurrencyToPlayer() {
+            const playerId = document.getElementById('admin-player-select').value;
+            const amount = parseFloat(document.getElementById('admin-give-amount').value);
+            
+            if(!playerId || !amount || amount <= 0) {
+                showNotification("❌ Заполните все поля!", '#e74c3c');
+                return;
+            }
+            
+            db.ref('users/' + playerId).once('value').then(snapshot => {
+                const player = snapshot.val();
+                if(!player) {
+                    showNotification("❌ Игрок не найден!", '#e74c3c');
+                    return;
+                }
+                
+                const updateData = {};
+                updateData[selectedCurrency] = (player[selectedCurrency] || 0) + amount;
+                
+                const historyEntry = {
+                    m: `👨‍💼 АДМИН: получено от ${userProfile.name}`,
+                    s: `+${amount} ${selectedCurrency === 'rub' ? '₽' : '$'}`,
+                    t: Date.now()
+                };
+                
+                updateData.history = [...(player.history || []), historyEntry];
+                
+                db.ref('users/' + playerId).update(updateData).then(() => {
+                    showNotification(`✅ Выдано ${amount}${selectedCurrency === 'rub' ? '₽' : '$'} игроку ${player.name}`, '#21a038');
+                    document.getElementById('admin-give-amount').value = '';
+                    loadAllPlayers();
+                });
+            });
+        }
+
+        function banPlayer() {
+            const playerId = document.getElementById('admin-ban-player-select').value;
+            const minutes = parseInt(document.getElementById('admin-ban-minutes').value);
+            const reason = document.getElementById('admin-ban-reason').value.trim();
+            
+            if(!playerId || !minutes || minutes <= 0) {
+                showNotification("❌ Заполните все поля!", '#e74c3c');
+                return;
+            }
+            
+            if(!reason) {
+                showNotification("❌ Укажите причину бана!", '#e74c3c');
+                return;
+            }
+            
+            if(playerId === userProfile.uid) {
+                showNotification("❌ Нельзя забанить себя!", '#e74c3c');
+                return;
+            }
+            
+            db.ref('users/' + playerId).once('value').then(snapshot => {
+                const player = snapshot.val();
+                if(!player) {
+                    showNotification("❌ Игрок не найден!", '#e74c3c');
+                    return;
+                }
+                
+                const banData = {
+                    banned: true,
+                    bannedUntil: Date.now() + (minutes * 60000),
+                    bannedBy: userProfile.name,
+                    reason: reason,
+                    bannedAt: Date.now()
+                };
+                
+                db.ref('bans/' + playerId).set(banData).then(() => {
+                    showNotification(`⛔ Игрок ${player.name} забанен на ${minutes} минут`, '#e74c3c');
+                    document.getElementById('admin-ban-minutes').value = '';
+                    document.getElementById('admin-ban-reason').value = '';
+                    loadAllPlayers();
+                });
+            });
+        }
+
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        function showNotification(text, color) {
+            const notification = document.createElement('div');
+            notification.textContent = text;
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${color};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                font-weight: bold;
+                z-index: 10000;
+                animation: slideIn 0.3s ease, fadeOut 0.3s ease 2s;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+                max-width: 300px;
+                word-wrap: break-word;
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 2300);
+        }
+
+        // Добавляем анимации
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+            @keyframes shimmer {
+                100% { left: 100%; }
+            }
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.02); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
